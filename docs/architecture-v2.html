@@ -60,7 +60,7 @@ footer{font-size:12px;color:var(--grey);margin-top:20px;justify-content:space-be
 <div><b>01 · Desktop</b><h2>Flutter</h2><code>desktop/lib</code></div>
 <div class="grid">
 <article data-flow="record import model"><h3>Session controls</h3><p>Microphone and audio picker<br>Model menu and saved choice</p></article>
-<article data-flow="record import play"><h3>Transcript workspace</h3><p>Drafts, final captions and analytics<br>Waveform and active word</p></article>
+<article data-flow="record import play"><h3>Transcript workspace</h3><p>Timed captions and waveform<br>English draft · llama.cpp + Qwen2.5 1.5B</p></article>
 <article data-flow="play delete"><h3>Recording library</h3><p>Search, playback and SRT export<br>Confirm what moves to Trash</p></article>
 </div></section>
 <div class="bar"><span>↓ &nbsp; Typed commands</span><strong>Flutter Rust Bridge</strong><span>↑ &nbsp; Results and live events</span></div>
@@ -68,10 +68,10 @@ footer{font-size:12px;color:var(--grey);margin-top:20px;justify-content:space-be
 <div><b>02 · Runtime</b><h2>Rust adapters</h2><code>native/src</code></div>
 <div class="grid">
 <article data-flow="record import"><h3>Audio input</h3><p>CPAL · 20 ms microphone blocks<br>8 s queue · WAV or FFmpeg import</p></article>
-<article data-flow="record import model"><h3>Local inference</h3><p>sherpa-onnx · one cached model<br>NeMo transducer or Omnilingual CTC</p></article>
+<article data-flow="record import model"><h3>Local inference</h3><p>sherpa-onnx · one cached model<br>Transducers · CTC · Whisper</p></article>
 <article data-flow="play delete"><h3>Media and library</h3><p>Rodio playback · waveform peaks<br>FFmpeg for CAF · OS Trash</p></article>
 </div></section>
-<div class="pipeline"><i>16 kHz mono</i> → <i>0.5 s live previews</i> → <i>4–24 s windows + tail</i> → <i>Timed captions</i></div>
+<div class="pipeline"><i>16 kHz mono</i> → <i>0.5 s previews except Whisper</i> → <i>4–24 s windows + tail</i> → <i>Timed captions</i></div>
 <section class="layer rust">
 <div><b>Shared core</b><h2>Rust engine</h2><code>engine/src</code></div>
 <div class="grid">
@@ -83,13 +83,13 @@ footer{font-size:12px;color:var(--grey);margin-top:20px;justify-content:space-be
 <section class="layer data">
 <div><b>03 · Local disk</b><h2>Storage</h2><small>On device</small></div>
 <div class="grid">
-<article data-flow="model record import"><h3>Model folders · INT8</h3><p>Parakeet v3 · 600M multilingual<br>Parakeet 110M · English<br>Omnilingual 300M · CTC v2</p></article>
+<article data-flow="model record import"><h3>Model folders · INT8</h3><p>Parakeet v3 / 110M · Zipformer Small<br>Omnilingual 300M / 1B<br>Whisper Small / Small.en</p></article>
 <article data-flow="record import play delete"><h3>Portable sessions</h3><p>Audio and optional source copy<br>Session JSON, SRT and metrics</p></article>
 <article data-flow="record import model play delete"><h3>Library files</h3><p>SQLite search · domain.json<br>.desktop.json preferences</p></article>
 </div></section>
 </figure>
 <aside><strong>Swift reference</strong><p>The original SwiftUI app runs separately on Apple silicon. FluidReference consumes the same PCM samples for comparison with Rust. Both apps can read the shared session folders.</p></aside>
-<footer><span>macOS release tested · Windows and Linux validation pending</span><span>Local inference · No cloud transcription</span></footer>
+<footer><span>macOS tested · Linux ARM64 built in Docker · Windows pending</span><span>Local inference · No cloud transcription</span></footer>
 </main>
 <script>
 const description=document.querySelector('#description');
@@ -97,7 +97,7 @@ const flows={
 all:description.textContent,
 record:'CPAL queues microphone audio. Rust sends replaceable drafts twice a second when it can keep up. Only final captions and their timestamps are saved.',
 import:'Rust reads a compatible WAV directly or uses FFmpeg to convert it. Converted imports retain a source copy. The engine writes the transcript and subtitles beside the audio.',
-model:'Flutter discovers all three model folders and remembers the selection. Rust loads the transducer or CTC model with its tokens and warms the recognizer before recording.',
+model:'Flutter discovers seven speech model folders and remembers the selection. Rust loads the selected recognizer with its tokens and warms the recognizer before recording.',
 play:'Rust loads session metadata, samples waveform peaks and plays audio through Rodio. Position events drive the highlighted word. Legacy CAF playback uses a temporary WAV.',
 delete:'Playback stops after confirmation. Rust validates the selected session and moves audio copies or the entire folder to system Trash. Refresh rebuilds SQLite from the remaining manifests.'
 };

@@ -2,7 +2,7 @@
 
 GitHub Actions builds the Flutter desktop app and runs Rust tests, widget tests and Dart analysis on Ubuntu, Windows and macOS. CI uses the generated bridge files in Git. Regenerate them with the standard local packaging command after Rust API changes.
 
-For a Linux engine check from macOS with Docker, run from the repository root.
+For a full Linux desktop build and tests in a disposable container, run `scripts/test-linux.sh`. It uses the committed HEAD and excludes local models and recordings. For a Linux engine check from macOS with Docker, run from the repository root.
 
 ```sh
 docker run --rm -v "$PWD/engine:/src:ro" -w /src -e CARGO_TARGET_DIR=/tmp/target rust:slim cargo test --locked

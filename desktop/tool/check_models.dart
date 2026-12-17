@@ -15,7 +15,7 @@ Future<void> main(List<String> args) async {
     final engine = Engine(temp.path);
     await engine.discover(null, Directory(args[1]).absolute.path);
     if (engine.models.length != Engine.integrated.length) {
-      throw StateError('Expected all six local models');
+      throw StateError('Expected all seven local models');
     }
     stdout.writeln(engine.models.map(Engine.modelName).join(' · '));
     final input = '${args[1]}/${Engine.multilingual}/test_wavs/en.wav';
@@ -52,11 +52,13 @@ Future<void> main(List<String> args) async {
         await File(entry.path).parent.delete(recursive: true);
       }
     }
-    final omni = engine.models.singleWhere(
-      (p) => p.endsWith(Engine.omnilingual),
+    final omnis = engine.models.where(
+      (p) => p.endsWith(Engine.omnilingual) || p.endsWith(Engine.omniLarge),
     );
     final samples = Directory('${args[1]}/feasibility');
-    if (await samples.exists()) {
+    for (final omni in omnis) {
+      if (!await samples.exists()) break;
+      stdout.writeln(Engine.modelName(omni));
       await engine.prepare(omni);
       for (final lang in {
         'ml': RegExp(r'[ഀ-ൿ]'),

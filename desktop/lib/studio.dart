@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'engine.dart';
 import 'package:flutter/services.dart';
+import 'editor.dart';
+part 'corrections.dart';
 part 'player.dart';
 part 'library_controls.dart';
 
@@ -378,7 +380,12 @@ class _WorkspaceState extends State<Workspace> {
 
                     Expanded(
                       child: recording
-                          ? liveView()
+                          ? _TranscriptPanes(
+                              engine: engine,
+                              lines: live,
+                              live: true,
+                              original: liveView(),
+                            )
                           : item == null
                           ? empty()
                           : Player(

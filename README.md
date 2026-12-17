@@ -1,6 +1,6 @@
 # Luga Listener
 
-Local desktop transcription, playback, searchable recordings and subtitle export. The Flutter interface uses a Rust engine with six downloadable speech models. Audio and transcripts stay on the computer.
+Local desktop transcription, playback, searchable recordings and subtitle export. The Flutter interface uses a Rust engine with seven downloadable speech models and optional on-device English correction. Audio and transcripts stay on the computer.
 
 - [Build the desktop app and install models](desktop/README.md)
 - [Architecture](docs/architecture-v2.html)

@@ -385,49 +385,54 @@ class _PlayerState extends State<Player> {
                 ? const Center(
                     child: Text('No subtitle cues available', style: small),
                   )
-                : Scrollbar(
-                    controller: scroll,
-                    child: ListView.builder(
+                : _TranscriptPanes(
+                    key: ValueKey(widget.item.path),
+                    engine: widget.engine,
+                    lines: cues.map((c) => c.text).toList(),
+                    original: Scrollbar(
                       controller: scroll,
-                      padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-                      itemExtent: 84,
-                      itemCount: cues.length,
-                      itemBuilder: (_, i) {
-                        final c = cues[i];
-                        return Center(
-                          child: ListTile(
-                            selected: i == active,
-                            selectedTileColor: pale,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            leading: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 4,
+                      child: ListView.builder(
+                        controller: scroll,
+                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                        itemExtent: 84,
+                        itemCount: cues.length,
+                        itemBuilder: (_, i) {
+                          final c = cues[i];
+                          return Center(
+                            child: ListTile(
+                              selected: i == active,
+                              selectedTileColor: pale,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              decoration: BoxDecoration(
-                                color: i == active
-                                    ? Colors.white
-                                    : const Color(0xfff3f3f8),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                clock(c.start),
-                                style: digits.copyWith(
-                                  color: i == active ? blue : muted,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
+                              leading: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: i == active
+                                      ? Colors.white
+                                      : const Color(0xfff3f3f8),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  clock(c.start),
+                                  style: digits.copyWith(
+                                    color: i == active ? blue : muted,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
+                              title: highlight(c, i == active),
+                              onTap: widget.item.hasAudio
+                                  ? () => seek(c.start)
+                                  : null,
                             ),
-                            title: highlight(c, i == active),
-                            onTap: widget.item.hasAudio
-                                ? () => seek(c.start)
-                                : null,
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
           ),

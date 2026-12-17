@@ -4,6 +4,19 @@
 
 See the [language feasibility report](../docs/language-feasibility.md) for the Omnilingual and Whisper Small comparison.
 
+## English corrections
+
+Install llama.cpp with the llama-completion executable (on macOS, `brew install llama.cpp`). From the repository root, run the following commands.
+
+```sh
+python3 scripts/download_editor.py
+dart desktop/tool/check_editor.dart .models
+```
+
+The downloader verifies the 1.12 GB [Qwen2.5 1.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) file. Keep it beside the speech model folders. Set STUDIO_MODELS_DIR for a custom location and LUGA_LLAMA for a custom executable. LUGA_EDITOR_CPU=1 disables GPU acceleration.
+
+The right pane processes finalized captions and saved transcripts in local batches. Hide it to cancel. The app uses a short list of common English words and skips passages with non-Latin scripts. This heuristic can miss English and misclassify other languages. Numbers and large changes are checked, but names and meaning can still change. Review before copying. Suggestions are generated on demand and never written to the library or SRT. Windows uses a temporary prompt file removed after processing. macOS and Linux use standard input.
+
 ## Working with recordings
 
 The sort menu beside Library orders results by creation date, title or caption count. Luga Listener remembers the order. Click **Select** to mark multiple rows, or Command-click / Ctrl-click a row. Shift-click selects a range. **Select all** applies to the current search results. Use **Delete selected** to review the count and choose what to move to Trash. With transcripts retained, transcript-only items are skipped. **Done** exits selection mode.
@@ -61,7 +74,7 @@ The default library is ~/Documents/ParakeetStudio. Set STUDIO_ROOT to use a sepa
 
 ### Check the macOS release with real speech
 
-The macOS build targets macOS 12 or later and the host CPU architecture. Models stay outside the signed app. Install all six models from the repository root with Python 3.10+ and curl. The downloader checks SHA-256 for new downloads and skips installed models.
+The macOS build targets macOS 12 or later and the host CPU architecture. Models stay outside the signed app. Install all seven models from the repository root with Python 3.10+ and curl. The downloader checks SHA-256 for new downloads and skips installed models.
 
 ```sh
 python3 scripts/download_models.py
@@ -74,6 +87,7 @@ Restart the app after installation. Open the model selector at the bottom of the
 | Parakeet v3 | Multilingual NeMo transducer |
 | Parakeet 110M | Small English transducer |
 | Omnilingual 300M | CTC v2 with automatic recognition including Malayalam, Hindi and Tamil |
+| Omnilingual 1B | Larger CTC v2 for the same languages, with higher inference cost |
 | Whisper Small | Experimental multilingual decoder with an optional language hint |
 | Whisper Small.en | English-only Whisper |
 | Zipformer Small | Lightweight English transducer |
@@ -92,7 +106,7 @@ dart desktop/tool/check_models.dart "$bin/libparakeet_native.dylib" .models
 "$bin/Luga Listener"
 ```
 
-The second check switches through all six models, repeats Whisper with English selected and returns to v3, verifies recognition and waveform data, and cleans up a temporary library. If the local feasibility samples exist, it also verifies timed words, subtitles and search in all three Indic scripts. Append `--trash` to test both Trash actions on the generated sample sessions.
+The second check switches through all seven models, repeats Whisper with English selected and returns to v3, verifies recognition and waveform data, and cleans up a temporary library. If the local feasibility samples exist, it also verifies timed words, subtitles and search in all three Indic scripts. Append `--trash` to test both Trash actions on the generated sample sessions.
 
 An optional domain.json in the library root provides single-word spelling correction and searchable parent concepts. For example
 

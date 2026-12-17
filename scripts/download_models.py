@@ -8,6 +8,8 @@ import tarfile
 import tempfile
 
 MODELS = {
+    "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05":
+        "f4deae6e6cbf4ca785b89eaa3836156581208bf977ea2e6d7ae84d7efcfc3a40",
     "sherpa-onnx-whisper-small":
         "486a46afbb7ba798507190ffe02fea2dd726049af212e774537efac6afb210a6",
     "sherpa-onnx-whisper-small.en":

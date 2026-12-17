@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'editor.dart';
 import 'src/rust/api.dart' as api;
 export 'src/rust/api.dart' show Recording, Cue, TimedWord, Update, Usage;
 
@@ -38,6 +39,8 @@ class Engine {
       'sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8';
   static const omnilingual =
       'sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05';
+  static const omniLarge =
+      'sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05';
   static const whisper = 'sherpa-onnx-whisper-small';
   static const whisperEnglish = 'sherpa-onnx-whisper-small.en';
   static const zipformer = 'sherpa-onnx-zipformer-small-en-2023-06-26';
@@ -45,6 +48,7 @@ class Engine {
     multilingual,
     english,
     omnilingual,
+    omniLarge,
     whisper,
     whisperEnglish,
     zipformer,
@@ -93,6 +97,7 @@ class Engine {
       multilingual => 'Parakeet v3',
       english => 'Parakeet 110M',
       omnilingual => 'Omnilingual 300M',
+      omniLarge => 'Omnilingual 1B',
       whisper => 'Whisper Small',
       whisperEnglish => 'Whisper Small.en',
       zipformer => 'Zipformer Small',
@@ -101,6 +106,7 @@ class Engine {
   }
 
   static String description(String path) {
+    if (path.endsWith(omniLarge)) return 'Multilingual · Larger CTC v2';
     if (path.endsWith(omnilingual)) return 'Multilingual · CTC v2';
     if (path.endsWith(english)) return 'English · Small';
     if (path.endsWith(multilingual)) return 'Multilingual · 600M';
@@ -110,7 +116,12 @@ class Engine {
     return 'Local model';
   }
 
+  String modelRoot = '';
+  LocalEditor createEditor() => LocalEditor(
+    modelRoot.isNotEmpty ? modelRoot : Directory(savedModel).parent.path,
+  );
   Future<String> discover(String? override, String base) async {
+    modelRoot = base;
     final preferred = override ?? savedModel;
     if (preferred.isNotEmpty) models.add(preferred);
     for (final folder in {

@@ -2,9 +2,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luga_listener/engine.dart';
+import 'package:luga_listener/editor.dart';
 import 'package:luga_listener/studio.dart';
 
+class FakeEditor extends LocalEditor {
+  FakeEditor() : super('');
+  @override
+  Future<String> correct(String text) async => 'Edited: $text';
+}
+
 class Fixture extends Engine {
+  @override
+  LocalEditor createEditor() => FakeEditor();
+
   Fixture() : super('test') {
     analytics = true;
     models.addAll(Engine.integrated);
@@ -120,6 +130,28 @@ class LibraryFixture extends Fixture {
 }
 
 void main() {
+  test('leave Indic scripts and changed numbers alone', () {
+    expect(likelyEnglish('This is an English transcript.'), isTrue);
+    for (final line in ['മലയാളം', 'यह ठीक है', 'தமிழ்', 'Hello தமிழ்']) {
+      expect(likelyEnglish(line), isFalse);
+    }
+    expect(safeEdit('Meet at 8', 'Meet at 9.'), isFalse);
+    expect(safeEdit('meet at 8', 'Meet at 8.'), isTrue);
+    expect(safeEdit('Meet at 8', 'Dinner by 8'), isFalse);
+  });
+  testWidgets('correction pane is independent of original text', (t) async {
+    await t.pumpWidget(Studio(Fixture(), 'model'));
+    await t.pumpAndSettle();
+    expect(find.text('Edited: Hello World'), findsOneWidget);
+    await t.tap(find.byTooltip('Hide corrections'));
+    await t.pumpAndSettle();
+    expect(find.text('Edited: Hello World'), findsNothing);
+    expect(find.text('World'), findsOneWidget);
+    await t.tap(find.byTooltip('Show English corrections'));
+    await t.pumpAndSettle();
+    expect(find.text('Edited: Hello World'), findsOneWidget);
+  });
+
   testWidgets('filter, select all, sort and delete only matching audio', (
     t,
   ) async {
@@ -188,6 +220,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('Switch model'));
     await t.pumpAndSettle();
+    expect(find.text('Omnilingual 1B'), findsOneWidget);
     expect(find.text('Parakeet 110M'), findsOneWidget);
     expect(find.text('Malayalam, Hindi, Tamil & more'), findsOneWidget);
     await t.tap(find.text('Omnilingual 300M'));
