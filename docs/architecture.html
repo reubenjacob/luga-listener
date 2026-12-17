@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Parakeet Studio · Architecture</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#111a2c; --line:#293750; --ink:#edf3ff; --muted:#a5b3ca; --cyan:#66d9e8; --blue:#81aaff; --violet:#c4a1ff; --green:#83e2b2; --amber:#ffd27a; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% -20%,#203254 0,transparent 55%),var(--bg); color:var(--ink); font:15px/1.5 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+    main { max-width:1240px; margin:auto; padding:48px 28px 56px }
+    header { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:28px }
+    .eyebrow { color:var(--cyan); text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:750 }
+    h1 { margin:6px 0 8px; font-size:clamp(30px,5vw,48px); letter-spacing:-.04em; line-height:1.08 }
+    header p { color:var(--muted); max-width:680px; margin:0 }
+    .badge { border:1px solid #31526a; border-radius:999px; color:#b8f5e0; background:#102a2a; padding:8px 12px; white-space:nowrap; font-size:12px; font-weight:650 }
+    .canvas { border:1px solid #293750; border-radius:20px; overflow:hidden; background:linear-gradient(135deg,rgba(20,31,52,.94),rgba(12,19,33,.96)); box-shadow:0 24px 80px #0006 }
+    .canvas-top { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:12px }
+    .legend { display:flex; flex-wrap:wrap; gap:14px }
+    .legend span { display:inline-flex; align-items:center; gap:7px }
+    .dot { width:8px;height:8px;border-radius:50%;background:var(--cyan) }
+    .dot.compute { background:var(--violet) }.dot.storage { background:var(--green) }.dot.optional { background:var(--amber) }
+    .scroll { overflow-x:auto }
+    svg { display:block; width:100%; min-width:850px; height:auto }
+    .zone { fill:#0d1525; stroke:#2b3a53; stroke-width:1.5; stroke-dasharray:7 7 }
+    .zone-title { fill:#a9bad3; font-size:13px; font-weight:700; letter-spacing:.11em }
+    .node { fill:#15233a; stroke:#3a506f; stroke-width:1.5 }
+    .node.input { stroke:#398392; fill:#102a38 }.node.compute { stroke:#8466bd; fill:#211a39 }.node.storage { stroke:#4a9b79; fill:#122d2a }.node.optional { stroke:#9b7b39; fill:#302714 }
+    .node-title { fill:var(--ink); font-size:15px; font-weight:720 }
+    .node-copy { fill:#afbdd1; font-size:12px }
+    .node-tag { fill:#88e5ec; font-size:10px; font-weight:750; letter-spacing:.1em }
+    .arrow { fill:none; stroke:#76d7e3; stroke-width:2.2; marker-end:url(#arrow) }
+    .arrow.secondary { stroke:#a48ade; marker-end:url(#arrow-violet) }.arrow.persist { stroke:#6cdaa8; marker-end:url(#arrow-green) }.arrow.dashed { stroke:#d8b567; stroke-dasharray:6 6; marker-end:url(#arrow-amber) }
+    .arrow-label { fill:#c4d2e5; font-size:11px; font-weight:600 }
+    .foot { margin:14px 4px 0; color:#8393ad; font-size:12px }
+    .details { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px }
+    article { border:1px solid var(--line); border-radius:14px; background:#111a2cbb; padding:17px 18px }
+    article h2 { font-size:14px; margin:0 0 7px; letter-spacing:.01em }
+    article p { color:var(--muted); margin:0; font-size:13px }
+    code { color:#c3d7ff; background:#1c2940; border-radius:5px; padding:2px 5px; font-size:.92em }
+    @media(max-width:760px) { main{padding:30px 16px} header{align-items:flex-start;flex-direction:column}.details{grid-template-columns:1fr}.canvas-top{align-items:flex-start;flex-direction:column} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">System overview · macOS / Apple silicon</div>
+      <h1>Parakeet Studio</h1>
+      <p>Live microphone capture and imported audio flow through a local transcription pipeline. Session audio and SRT subtitles are organized together in the user’s Documents folder.</p>
+    </div>
+    <div class="badge">On-device inference · Core ML</div>
+  </header>
+
+  <section class="canvas" aria-label="Architecture diagram">
+    <div class="canvas-top"><strong>Runtime architecture</strong><div class="legend"><span><i class="dot"></i> Audio path</span><span><i class="dot compute"></i> Local compute</span><span><i class="dot storage"></i> Local storage</span><span><i class="dot optional"></i> First run</span></div></div>
+    <div class="scroll">
+      <svg viewBox="0 0 1120 650" role="img" aria-labelledby="diagram-title diagram-desc">
+        <title id="diagram-title">Parakeet Studio system architecture</title>
+        <desc id="diagram-desc">A macOS SwiftUI application takes live microphone input or imported audio, sends normalized audio to FluidAudio and NVIDIA Parakeet TDT running locally, then saves the source audio, SRT subtitles, and session metadata in the local library.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76d7e3"/></marker>
+          <marker id="arrow-violet" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#a48ade"/></marker>
+          <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6cdaa8"/></marker>
+          <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#d8b567"/></marker>
+        </defs>
+
+        <rect class="zone" x="24" y="42" width="1072" height="150" rx="16"/>
+        <text class="zone-title" x="46" y="70">MACOS DESKTOP · SWIFTUI</text>
+        <rect class="node" x="62" y="91" width="260" height="76" rx="12"/>
+        <text class="node-tag" x="80" y="113">PRESENTATION</text><text class="node-title" x="80" y="136">ContentView</text><text class="node-copy" x="80" y="155">Library · live captions · playback · import</text>
+        <rect class="node" x="430" y="91" width="260" height="76" rx="12"/>
+        <text class="node-tag" x="448" y="113">APP STATE / ORCHESTRATION</text><text class="node-title" x="448" y="136">StudioModel</text><text class="node-copy" x="448" y="155">Recording · transcription · session lifecycle</text>
+        <rect class="node" x="798" y="91" width="260" height="76" rx="12"/>
+        <text class="node-tag" x="816" y="113">INPUT SELECTION</text><text class="node-title" x="816" y="136">DeviceCatalog</text><text class="node-copy" x="816" y="155">Detect · rank by sample rate · manual override</text>
+        <path class="arrow" d="M322 130H420"/><text class="arrow-label" x="344" y="119">user actions</text>
+        <path class="arrow" d="M798 146C754 180 730 180 690 148"/><text class="arrow-label" x="713" y="179">chosen input</text>
+
+        <rect class="zone" x="24" y="226" width="1072" height="182" rx="16"/>
+        <text class="zone-title" x="46" y="254">AUDIO SOURCES & PREPARATION</text>
+        <rect class="node input" x="62" y="280" width="260" height="82" rx="12"/>
+        <text class="node-tag" x="80" y="302">LIVE</text><text class="node-title" x="80" y="325">AVAudioEngine</text><text class="node-copy" x="80" y="346">Tap captures and writes audio.caf</text>
+        <rect class="node input" x="430" y="280" width="260" height="82" rx="12"/>
+        <text class="node-tag" x="448" y="302">FILE IMPORT</text><text class="node-title" x="448" y="325">AVAudioFile</text><text class="node-copy" x="448" y="346">Preserve source · decode in chunks</text>
+        <rect class="node input" x="798" y="280" width="260" height="82" rx="12"/>
+        <text class="node-tag" x="816" y="302">AUDIO NORMALIZATION</text><text class="node-title" x="816" y="325">Mono · 16 kHz PCM</text><text class="node-copy" x="816" y="346">Live downmix / imported-file conversion</text>
+        <path class="arrow" d="M192 167V270"/><text class="arrow-label" x="200" y="220">record</text>
+        <path class="arrow" d="M560 167V270"/><text class="arrow-label" x="570" y="220">open audio</text>
+        <path class="arrow" d="M322 321H420"/><text class="arrow-label" x="342" y="310">captured</text>
+        <path class="arrow" d="M690 321H788"/><text class="arrow-label" x="712" y="310">decode / convert</text>
+
+        <rect class="zone" x="24" y="442" width="670" height="176" rx="16"/>
+        <text class="zone-title" x="46" y="470">LOCAL TRANSCRIPTION · APPLE SILICON</text>
+        <rect class="node compute" x="62" y="495" width="270" height="88" rx="12"/>
+        <text class="node-tag" x="80" y="517">INFERENCE RUNTIME</text><text class="node-title" x="80" y="540">FluidAudio</text><text class="node-copy" x="80" y="562">SlidingWindowAsrManager</text>
+        <rect class="node compute" x="412" y="495" width="244" height="88" rx="12"/>
+        <text class="node-tag" x="430" y="517">ASR MODEL</text><text class="node-title" x="430" y="540">NVIDIA Parakeet TDT</text><text class="node-copy" x="430" y="562">Core ML · local transcription</text>
+        <path class="arrow secondary" d="M920 362C920 420 560 418 560 485"/><text class="arrow-label" x="702" y="408">audio chunks</text>
+        <path class="arrow secondary" d="M332 539H402"/><text class="arrow-label" x="344" y="528">ASR</text>
+        <path class="arrow secondary" d="M412 564H342"/><text class="arrow-label" x="349" y="580">text result</text>
+        <path class="arrow secondary" d="M196 495V377C196 365 238 365 238 372"/><text class="arrow-label" x="205" y="390">live captions</text>
+
+        <rect class="zone" x="726" y="442" width="370" height="176" rx="16"/>
+        <text class="zone-title" x="748" y="470">LOCAL LIBRARY</text>
+        <rect class="node storage" x="754" y="495" width="314" height="88" rx="12"/>
+        <text class="node-tag" x="772" y="517">~/DOCUMENTS/PARAKEETSTUDIO/&lt;SESSION-ID&gt;</text><text class="node-title" x="772" y="540">Audio · subtitles.srt</text><text class="node-copy" x="772" y="562">session.json · replay and export SRT</text>
+        <path class="arrow persist" d="M656 540H744"/><text class="arrow-label" x="674" y="528">transcript</text>
+        <path class="arrow persist" d="M920 362V485"/><text class="arrow-label" x="930" y="430">source audio</text>
+        <text x="750" y="605" fill="#ffd27a" font-size="11" font-weight="650">First run: model fetched once, then cached on device</text>
+      </svg>
+    </div>
+  </section>
+  <p class="foot">The Parakeet model is fetched and cached during initial setup. After it is available locally, speech inference does not send audio to a remote service.</p>
+  <section class="details" aria-label="Architecture notes">
+    <article><h2>Live recording</h2><p>Core Audio device discovery provides the available inputs. Automatic selection prefers nominal sample rate, then up to two channels; users can override the choice.</p></article>
+    <article><h2>Imported audio</h2><p>The source file is copied into its session folder. AVAudioFile reads it in chunks, and AVAudioConverter prepares mono 16 kHz PCM for Parakeet.</p></article>
+    <article><h2>Session artifacts</h2><p>Each session groups its audio, SRT subtitle file, and JSON metadata. The library can replay a session and export the SRT elsewhere.</p></article>
+  </section>
+</main>
+</body>
+</html>

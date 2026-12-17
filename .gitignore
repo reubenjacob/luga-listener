@@ -1,0 +1,13 @@
+.build/
+engine/target/
+native/target/
+scripts/__pycache__/
+
+.models/
+
+.vscode/
+.DS_Store
+*.p12
+*.pem
+*.key
+.env*
